@@ -179,6 +179,7 @@ export interface FastLineChartViewProps extends ViewProps {
   initialPoints?: Point[];
   dataSets?: LineChartDataSet[];
   onSelectPoint?: (point: SelectedPoint) => void;
+  onDeselect?: () => void;
 }
 ```
 
@@ -195,6 +196,7 @@ Access imperative chart methods by passing a `ref` to `<FastLineChartView ref={c
 | `setDataPoints` | `(points: Point[])` | Replaces single dataset points directly. |
 | `setDataSets` / `setChartDataSets` | `(sets: LineChartDataSet[])` | Replaces all datasets on the chart. |
 | `clearData` | `()` | Clears all data points and datasets from the chart. |
+| `clearHighlight` | `()` | Clears the active selection highlight so the same point can be tapped again immediately. |
 | `setVisibleXRangeMaximum` | `(maximum: number)` | Restricts the maximum visible X-axis range. |
 | `moveViewToX` | `(x: number)` | Scrolls the chart horizontally to the specified X coordinate. |
 | `fitScreen` | `()` | Resets zoom and pan scaling to fit the whole chart within viewport bounds. |
@@ -286,6 +288,7 @@ interface LineChartConfig {
   scaleYEnabled?: boolean;
   pinchZoom?: boolean;
   highlightEnabled?: boolean;
+  clearHighlightOnSelect?: boolean;
   extraOffsets?: ExtraOffsets;
   xAxis?: LineXAxisConfig;
   yAxis?: LineYAxisConfig;

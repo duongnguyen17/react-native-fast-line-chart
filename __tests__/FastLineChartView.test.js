@@ -51,12 +51,14 @@ function renderChart(props = {}) {
 
 test('forwards provided props and selection events to the host', () => {
   const selected = jest.fn();
-  const config = { drawCircles: true };
+  const deselected = jest.fn();
+  const config = { drawCircles: true, clearHighlightOnSelect: true };
   const points = [{ x: 1, y: 2 }];
   const { element } = renderChart({
     config,
     initialPoints: points,
     onSelectPoint: selected,
+    onDeselect: deselected,
     testID: 'chart',
   });
   expect(element.props).toEqual(
@@ -66,6 +68,8 @@ test('forwards provided props and selection events to the host', () => {
   const point = { x: 1, y: 2, pixelX: 3, pixelY: 4, dataRevision: 3 };
   element.props.onSelectPoint(point);
   expect(selected).toHaveBeenCalledWith(point);
+  element.props.onDeselect();
+  expect(deselected).toHaveBeenCalledTimes(1);
 });
 
 test('forwards imperative calls to the attached native instance and tolerates detach', () => {
@@ -76,6 +80,7 @@ test('forwards imperative calls to the attached native instance and tolerates de
     setDataPoints: jest.fn(),
     setChartDataSets: jest.fn(),
     clearData: jest.fn(),
+    clearHighlight: jest.fn(),
     setVisibleXRangeMaximum: jest.fn(),
     moveViewToX: jest.fn(),
     fitScreen: jest.fn(),
@@ -89,6 +94,7 @@ test('forwards imperative calls to the attached native instance and tolerates de
   ref.setDataSets(sets);
   ref.setChartDataSets(sets);
   ref.clearData();
+  ref.clearHighlight();
   ref.setVisibleXRangeMaximum(10);
   ref.moveViewToX(3);
   ref.fitScreen();
@@ -98,6 +104,7 @@ test('forwards imperative calls to the attached native instance and tolerates de
   expect(native.setChartDataSets).toHaveBeenCalledTimes(2);
   expect(native.setChartDataSets).toHaveBeenCalledWith(sets);
   expect(native.clearData).toHaveBeenCalledTimes(1);
+  expect(native.clearHighlight).toHaveBeenCalledTimes(1);
   expect(native.setVisibleXRangeMaximum).toHaveBeenCalledWith(10);
   expect(native.moveViewToX).toHaveBeenCalledWith(3);
   expect(native.fitScreen).toHaveBeenCalledTimes(1);
@@ -110,16 +117,20 @@ test('queues imperative calls made before native attachment and flushes on attac
   const { element, ref } = renderChart();
   const native = {
     setChartDataSets: jest.fn(),
+    clearHighlight: jest.fn(),
   };
   const sets = [{ values: [{ x: 1, y: 10 }] }];
   // Called before element.props.hybridRef is invoked:
   ref.setDataSets(sets);
+  ref.clearHighlight();
   expect(native.setChartDataSets).not.toHaveBeenCalled();
+  expect(native.clearHighlight).not.toHaveBeenCalled();
 
   // Native attaches:
   element.props.hybridRef(native);
   expect(native.setChartDataSets).toHaveBeenCalledTimes(1);
   expect(native.setChartDataSets).toHaveBeenCalledWith(sets);
+  expect(native.clearHighlight).toHaveBeenCalledTimes(1);
 });
 
 test('normalizes string and number colors to hex for native host', () => {

@@ -81,6 +81,7 @@ export interface FastLineChartViewProps extends ViewProps {
   initialPoints?: Point[];
   dataSets?: LineChartDataSet[];
   onSelectPoint?: (point: SelectedPoint) => void;
+  onDeselect?: () => void;
 }
 
 export interface FastLineChartRef extends FastLineChartMethods {

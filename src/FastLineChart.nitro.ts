@@ -97,6 +97,7 @@ export interface LineChartConfig {
   scaleYEnabled?: boolean;
   pinchZoom?: boolean;
   highlightEnabled?: boolean;
+  clearHighlightOnSelect?: boolean;
   extraOffsets?: ExtraOffsets;
   xAxis?: LineXAxisConfig;
   yAxis?: LineYAxisConfig;
@@ -129,6 +130,7 @@ export interface FastLineChartProps extends HybridViewProps {
   initialPoints?: Point[];
   dataSets?: LineChartDataSet[];
   onSelectPoint?: (point: SelectedPoint) => void;
+  onDeselect?: () => void;
 }
 
 export interface FastLineChartMethods extends HybridViewMethods {
@@ -137,6 +139,7 @@ export interface FastLineChartMethods extends HybridViewMethods {
   setDataPoints(points: Point[]): void;
   setChartDataSets(dataSets: LineChartDataSet[]): void;
   clearData(): void;
+  clearHighlight(): void;
   setVisibleXRangeMaximum(maximum: number): void;
   moveViewToX(x: number): void;
   fitScreen(): void;

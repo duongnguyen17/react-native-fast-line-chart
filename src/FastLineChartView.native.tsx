@@ -123,7 +123,7 @@ export const FastLineChartView = forwardRef<
   FastLineChartRef,
   FastLineChartViewProps
 >(function FastLineChartViewImpl(
-  { config, initialPoints, dataSets, onSelectPoint, ...rest },
+  { config, initialPoints, dataSets, onSelectPoint, onDeselect, ...rest },
   ref
 ) {
   const nativeRef = useRef<HybridFastLineChartViewType | null>(null);
@@ -165,6 +165,9 @@ export const FastLineChartView = forwardRef<
       clearData() {
         runOrQueue((inst) => inst.clearData());
       },
+      clearHighlight() {
+        runOrQueue((inst) => inst.clearHighlight());
+      },
       setVisibleXRangeMaximum(maximum: number) {
         runOrQueue((inst) => inst.setVisibleXRangeMaximum(maximum));
       },
@@ -181,6 +184,10 @@ export const FastLineChartView = forwardRef<
   const wrappedOnSelectPoint = useMemo(() => {
     return onSelectPoint ? callback(onSelectPoint) : undefined;
   }, [onSelectPoint]);
+
+  const wrappedOnDeselect = useMemo(() => {
+    return onDeselect ? callback(onDeselect) : undefined;
+  }, [onDeselect]);
 
   const wrappedHybridRef = useMemo(() => {
     return callback((instance: any) => {
@@ -206,6 +213,8 @@ export const FastLineChartView = forwardRef<
     nativeProps.dataSets = normalizedDataSets;
   if (wrappedOnSelectPoint !== undefined)
     nativeProps.onSelectPoint = wrappedOnSelectPoint;
+  if (wrappedOnDeselect !== undefined)
+    nativeProps.onDeselect = wrappedOnDeselect;
   nativeProps.hybridRef = wrappedHybridRef;
 
   return <NativeFastLineChartView {...(rest as any)} {...nativeProps} />;

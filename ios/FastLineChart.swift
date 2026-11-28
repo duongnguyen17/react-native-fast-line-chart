@@ -86,10 +86,15 @@ private class ChartDelegateProxy: NSObject, ChartViewDelegate {
       dataRevision: owner?.dataRevision(for: setIndex)
     )
     owner?.onSelectPoint?(point)
+    if owner?.config?.clearHighlightOnSelect == true {
+      DispatchQueue.main.async { [weak chartView] in
+        chartView?.highlightValues(nil)
+      }
+    }
   }
 
   func chartValueNothingSelected(_ chartView: ChartViewBase) {
-    // optional deselect handling
+    owner?.onDeselect?()
   }
 }
 
@@ -153,6 +158,7 @@ class HybridFastLineChart: HybridFastLineChartSpec {
   }
 
   var onSelectPoint: ((_ point: SelectedPoint) -> Void)?
+  var onDeselect: (() -> Void)?
 
   fileprivate func dataRevision(for setIndex: Int) -> Double? {
     guard dataRevisions.indices.contains(setIndex) else { return nil }
@@ -482,6 +488,12 @@ class HybridFastLineChart: HybridFastLineChartSpec {
     }
   }
 
+  func clearHighlight() throws {
+    DispatchQueue.main.async { [weak self] in
+      self?.chartView.highlightValues(nil)
+    }
+  }
+
   func setVisibleXRangeMaximum(maximum: Double) throws {
     DispatchQueue.main.async { [weak self] in
       self?.chartView.setVisibleXRangeMaximum(maximum)
@@ -572,6 +584,9 @@ class HybridFastLineChart: HybridFastLineChartSpec {
     }
     if let visibleX = cfg?.visibleRangeX, visibleX.isFinite, visibleX > 0 {
       chartView.setVisibleXRangeMaximum(visibleX)
+    }
+    if cfg?.clearHighlightOnSelect == true {
+      chartView.highlightValues(nil)
     }
     if let set = singleDataSet { configureSingleDataSet(set) }
     chartView.notifyDataSetChanged()

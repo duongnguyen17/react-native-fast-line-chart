@@ -157,6 +157,7 @@ class HybridFastLineChart(val context: ThemedReactContext) : HybridFastLineChart
     }
 
   override var onSelectPoint: ((point: SelectedPoint) -> Unit)? = null
+  override var onDeselect: (() -> Unit)? = null
   private var dataRevisions: List<Double?> = emptyList()
 
   private fun runOnMain(block: () -> Unit) {
@@ -446,6 +447,14 @@ class HybridFastLineChart(val context: ThemedReactContext) : HybridFastLineChart
     }
   }
 
+  override fun clearHighlight() {
+    // Post unconditionally so clearing after onValueSelected runs after MPAndroidChart sets mLastHighlighted.
+    mainHandler.post {
+      chartView.highlightValues(null)
+      chartView.postInvalidate()
+    }
+  }
+
   override fun setVisibleXRangeMaximum(maximum: Double) {
     runOnMain {
       chartView.setVisibleXRangeMaximum(maximum.toFloat())
@@ -530,6 +539,9 @@ class HybridFastLineChart(val context: ThemedReactContext) : HybridFastLineChart
     cfg?.visibleRangeX?.takeIf { it.isFinite() && it > 0 }?.let {
       chartView.setVisibleXRangeMaximum(it.toFloat())
     }
+    if (cfg?.clearHighlightOnSelect == true) {
+      chartView.highlightValues(null)
+    }
     singleDataSet?.let { configureSingleDataSet(it) }
     chartView.notifyDataSetChanged()
     chartView.postInvalidate()
@@ -551,10 +563,15 @@ class HybridFastLineChart(val context: ThemedReactContext) : HybridFastLineChart
         dataRevision = dataRevisions.getOrNull(h.dataSetIndex)
       )
       onSelectPoint?.invoke(selected)
+      if (config?.clearHighlightOnSelect == true) {
+        clearHighlight()
+      }
     }
   }
 
-  override fun onNothingSelected() {}
+  override fun onNothingSelected() {
+    onDeselect?.invoke()
+  }
 
   // MARK: - Color Helper
 
